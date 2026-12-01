@@ -160,6 +160,11 @@ const outfitFlow = document.querySelector("#outfitFlow");
 const outfitSteps = document.querySelectorAll(".outfit-step");
 const outfitProgress = document.querySelector("#outfitProgress");
 
+// 13주차: 초안 관리 UI
+const draftNotice = document.querySelector("#draftNotice");
+const draftStatus = document.querySelector("#draftStatus");
+const draftDiscard = document.querySelector("#draftDiscard");
+
 const situationInput = document.querySelector("#situation");
 const emailInput = document.querySelector("#email");
 
@@ -198,6 +203,10 @@ function showOutfitStep(step) {
     requestAnimationFrame(function () {
       heading.focus({ preventScroll: true });
     });
+  }
+  // 13주차: 단계 이동 시 임시 저장
+  if (step >= 1 && step <= 3 && typeof saveOutfitDraft === "function") {
+    saveOutfitDraft();
   }
 }
 
@@ -473,6 +482,7 @@ function setSubmitState(loading, message) {
   outfitForm.setAttribute("aria-busy", String(loading));
 
   outfitCompleteButton.disabled = loading;
+  draftDiscard.disabled = loading;
 
   outfitCompleteButton.textContent = loading
     ? "신청 처리 중..."
@@ -539,6 +549,7 @@ outfitForm.addEventListener("submit", async function (event) {
   try {
     await submitOutfitApplication();
 
+    clearOutfitDraft();
     setSubmitState(false, "코디 추천 신청이 완료되었습니다.");
 
     showOutfitStep(4);
@@ -597,6 +608,9 @@ function resetOutfitFlow() {
   recommendationIndex = 0;
   previousRecommendationKey = "";
   clearRecommendationResult();
+
+  // 13주차: 기존 작성 초안 삭제
+  clearOutfitDraft();
 }
 
 // ========================================
@@ -1084,9 +1098,15 @@ function getVisibleOutfits() {
 }
 
 // DOM 생성 유틸리티
-function createArchiveText(tag, value) {
+function createArchiveText(tag, value, className = "") {
   const element = document.createElement(tag);
+
   element.textContent = value;
+
+  if (className) {
+    element.className = className;
+  }
+
   return element;
 }
 
@@ -1180,7 +1200,6 @@ function renderOutfitArchive() {
     createArchiveText("h3", item.title),
     createArchiveText("p", item.cancelled ? "상태: 취소됨" : "상태: 저장됨"),
     createArchiveText("p", `상의: ${item.top} / 하의: ${item.bottom}`),
-    createArchiveText("p", `겉옷: ${item.outer}`),
     createArchiveText("p", item.reason),
     createArchiveText("p", `저장 시각: ${item.savedAt}`),
   );
@@ -1302,3 +1321,204 @@ archiveList.addEventListener("click", (event) => {
 
 // 최초 렌더링
 renderOutfitArchive();
+
+// ========================================
+// 13주차: 코디 신청 초안 임시 저장 및 복구
+// ========================================
+
+const OUTFIT_DRAFT_KEY = "today-outfit-draft-v1";
+
+// 현재 작성 중인 단계
+function getCurrentDraftStep() {
+  const step = outfitFlow.querySelector(".outfit-step:not([hidden])");
+
+  const number = Number(step?.dataset.step);
+
+  return Number.isInteger(number) && number >= 1 && number <= 3 ? number : 1;
+}
+
+// 현재 입력값 수집
+function getOutfitDraft() {
+  return {
+    situation: situationInput.value,
+    email: emailInput.value,
+    weather: outfitWeather.value,
+    style: outfitStyle.value,
+    requestEnabled: requestOption.checked,
+    request: outfitRequest.value,
+    step: getCurrentDraftStep(),
+  };
+}
+
+// 기본값에서 변경된 항목이 있는지 확인
+function hasOutfitDraft(draft) {
+  return Boolean(
+    draft.situation.trim() ||
+    draft.email.trim() ||
+    draft.weather !== "맑음" ||
+    draft.style !== "캐주얼" ||
+    draft.requestEnabled ||
+    draft.request.trim(),
+  );
+}
+
+// 초안 삭제
+function clearOutfitDraft() {
+  try {
+    sessionStorage.removeItem(OUTFIT_DRAFT_KEY);
+  } catch (error) {
+    // 저장소를 사용할 수 없는 경우에도 화면 초기화는 유지
+  }
+
+  draftNotice.hidden = true;
+  draftDiscard.hidden = true;
+  draftStatus.textContent = "";
+}
+
+// 초안 저장
+function saveOutfitDraft() {
+  const visibleStep = outfitFlow.querySelector(".outfit-step:not([hidden])");
+  if (isSubmitting || visibleStep?.dataset.step === "4") {
+    return;
+  }
+
+  const draft = getOutfitDraft();
+
+  if (!hasOutfitDraft(draft)) {
+    clearOutfitDraft();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(OUTFIT_DRAFT_KEY, JSON.stringify(draft));
+
+    draftNotice.hidden = false;
+
+    const message = "작성 내용을 임시 보관했습니다.";
+
+    if (draftStatus.textContent !== message) {
+      draftStatus.textContent = message;
+    }
+  } catch (error) {
+    draftNotice.hidden = false;
+    draftStatus.textContent =
+      "임시 보관에 실패했습니다. 새로고침 시 입력 내용이 사라질 수 있습니다.";
+  }
+}
+
+// 저장된 초안 읽기
+function readOutfitDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(OUTFIT_DRAFT_KEY));
+
+    if (
+      !draft ||
+      typeof draft.situation !== "string" ||
+      typeof draft.email !== "string"
+    ) {
+      return null;
+    }
+
+    return draft;
+  } catch (error) {
+    return null;
+  }
+}
+
+// 임시 데이터 복구
+function restoreOutfitDraft() {
+  const draft = readOutfitDraft();
+
+  if (!draft) {
+    return;
+  }
+
+  // 1단계 입력값
+  situationInput.value = draft.situation.slice(0, 50);
+  emailInput.value = draft.email.slice(0, 254);
+
+  // 2단계 선택값
+  outfitWeather.value = ["맑음", "흐림", "비", "눈"].includes(draft.weather)
+    ? draft.weather
+    : "맑음";
+
+  outfitStyle.value = ["캐주얼", "포멀", "스포티"].includes(draft.style)
+    ? draft.style
+    : "캐주얼";
+
+  requestOption.checked = draft.requestEnabled === true;
+  outfitRequest.value = String(draft.request || "").slice(0, 100);
+
+  // 입력 상태 및 조건부 영역 동기화
+  clearInputError(situationInput, situationField, situationError);
+  clearInputError(emailInput, emailField, emailError);
+  clearInputError(outfitRequest, requestOptions, requestError);
+
+  updateSituationExperience();
+
+  emailField.classList.toggle(
+    "is-valid",
+    isValidEmail(emailInput.value.trim()),
+  );
+
+  syncRequestFields();
+  handleWeatherChange();
+
+  // 3단계 요약 정보 복구
+  summarySituation.textContent = situationInput.value.trim();
+  summaryEmail.textContent = emailInput.value.trim();
+  summaryWeather.textContent = outfitWeather.value;
+  summaryStyle.textContent = outfitStyle.value;
+  summaryRequest.textContent = requestOption.checked
+    ? outfitRequest.value.trim()
+    : "없음";
+
+  // 복구할 단계 확인
+  const validStep =
+    Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= 3;
+
+  const situationValid = situationInput.value.trim().length >= 2;
+  const emailValid = isValidEmail(emailInput.value.trim());
+
+  const requestValid =
+    !requestOption.checked || outfitRequest.value.trim().length >= 2;
+
+  let step = validStep ? draft.step : 1;
+
+  if (!situationValid || !emailValid) {
+    step = 1;
+  } else if (step === 3 && !requestValid) {
+    step = 2;
+  }
+
+  // 신청 화면 복구
+  outfitFlow.hidden = false;
+  outfitStart.hidden = true;
+
+  showOutfitStep(step);
+
+  draftNotice.hidden = false;
+  draftDiscard.hidden = false;
+
+  draftStatus.textContent = `작성 내용을 불러왔습니다. ${step}단계부터 이어서 작성하세요.`;
+}
+
+// 입력·선택값 변경 시 초안 저장
+outfitForm.addEventListener("input", saveOutfitDraft);
+outfitForm.addEventListener("change", saveOutfitDraft);
+
+// 처음부터 입력하기
+draftDiscard.addEventListener("click", () => {
+  if (isSubmitting) return;
+
+  resetOutfitFlow();
+
+  draftNotice.hidden = false;
+  draftStatus.textContent = "처음부터 입력할 수 있습니다.";
+  draftDiscard.hidden = true;
+
+  situationInput.focus();
+});
+
+// 페이지 로드 시 초안 복구
+restoreOutfitDraft();

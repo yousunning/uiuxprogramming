@@ -1585,3 +1585,58 @@ body.dark .filter-button.is-active {
   border-color: var(--ui-primary);
   color: #19183e;
 }
+/* ========================================
+   13주차: 작성 내용 임시 저장 및 복구
+======================================== */
+
+.draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 20px;
+  padding: 16px 20px;
+
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+
+  background-color: #f0efff;
+  color: var(--ui-ink);
+}
+
+.draft-notice[hidden],
+.draft-notice button[hidden] {
+  display: none;
+}
+
+.draft-notice p {
+  margin: 0;
+  flex: 1;
+}
+
+.draft-notice button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+/* 모바일 */
+@media (max-width: 600px) {
+  .draft-notice {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .draft-notice button {
+    width: 100%;
+  }
+}
+
+/* 다크 모드 */
+body.dark .draft-notice {
+  background-color: #383945;
+  border-color: #626373;
+  color: #ffffff;
+}
