@@ -804,7 +804,7 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 
 5. 저장 취소
 
-- ![alt text](./assets/images/image4.png)
+- ![alt text](./assets/images/image-4.png)
 
 6. 저장 복구
 
