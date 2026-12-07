@@ -829,7 +829,7 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 
 GitHub Pages: https://yousunning.github.io/uiuxprogramming
 
-14주차 - 사용성 개선 및 웹페이지 완성
+# 14주차 - 사용성 개선 및 웹페이지 완성
 
 1. 개선 대상
 
