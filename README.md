@@ -841,12 +841,14 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 
 3. 수정 전후 검증
 
-수정 전: 추천 코디 저장 시 "내 코디 기록" "전체" 탭에서 확인 가능
-수정 후: 추천 코디 저장 시 "내 코디 기록" "저장됨" 탭에서 확인 가능
-수정 전 화면:
-![alt text](./assets/images/image14-1.png)
-수정 후 화면:
-![alt text](./assets/images/image14-2.png)
+- 수정 전: 추천 코디 저장 시 "내 코디 기록" "전체" 탭에서 확인 가능
+
+- 수정 후: 추천 코디 저장 시 "내 코디 기록" "저장됨" 탭에서 확인 가능
+
+- 수정 전 화면:
+  ![alt text](./assets/images/image14-1.png)
+- 수정 후 화면:
+  ![alt text](./assets/images/image14-2.png)
 
 4. 최종 점검
 
