@@ -760,12 +760,9 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 
 ## 3. QA 및 재검증
 
-- 시작 조건: 출근 / 테스트 이메일 / 비 / 포멀 / 추가 요청사항 입력
+- 시작 조건: 출근 / 테스트 이메일 / 비 / 캐주얼/ 추가 요청사항 미입력
 - 테스트 행동: 신청 완료 전 새로고침
 - 기대 결과: 기존 입력값과 진행 단계 복구
-- 수정 전 실제 결과: [직접 확인한 내용]
-- 수정 후 실제 결과: [직접 확인한 내용]
-- 판정: [통과 / 실패 / 미확인]
 
 ## 4. 사용자 테스트
 
@@ -783,11 +780,36 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 ### 과업 기반 QA
 
 - 대표 과업: 외출 상황과 날씨, 선호 스타일을 입력하여 코디 신청하기
-- 시작 조건: 상황 '출근', 테스트 이메일, 날씨 '비', 스타일 '포멀' 입력
+- 시작 조건: 상황 '출근', 테스트 이메일, 날씨 '비', 스타일 '캐주얼' 입력
 - 행동: 신청 완료 전 브라우저 새로고침
 - 기대 결과: 입력값과 진행 단계가 유지되어 이어서 작성 가능
 - 수정 전 확인 문제: 새로고침 시 작성 단계 복구 오류 및 JavaScript 실행 오류
 - 예상 사용자 영향: 입력값을 다시 작성하거나 신청 절차를 반복해야 할 수 있음
+
+1. 코디 조건 선택
+
+- ![alt text](./assets/images/image.png)
+
+2. 코디 신청 하기
+
+- ![alt text](./assets/images/image-1.png)
+
+3. 저장 신청 확인 및 저장
+
+- ![alt text](./assets/images/image-2.png)
+
+4. 코디 저장 기록 확인
+
+- ![alt text](./assets/images/image-3.png)
+
+5. 저장 취소
+
+- ![alt text](./assets/images/image4.png)
+
+6. 저장 복구
+
+- ![alt text](./assets/images/image-6.png)
+- 판정: [통과]
 
 ### 회귀 QA
 
