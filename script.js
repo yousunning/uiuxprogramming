@@ -1195,23 +1195,6 @@ function renderOutfitArchive() {
   visible.forEach((item) => {
     archiveList.append(createOutfitCard(item));
   });
-
-  card.append(
-    createArchiveText("h3", item.title),
-    createArchiveText("p", item.cancelled ? "상태: 취소됨" : "상태: 저장됨"),
-    createArchiveText("p", `상의: ${item.top} / 하의: ${item.bottom}`),
-    createArchiveText("p", item.reason),
-    createArchiveText("p", `저장 시각: ${item.savedAt}`),
-  );
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "secondary-button";
-  button.dataset.id = item.id;
-  button.textContent = item.cancelled ? "저장 복구하기" : "저장 취소하기";
-
-  card.append(button);
-  archiveList.append(card);
 }
 
 // 필터 버튼 클릭
@@ -1291,7 +1274,36 @@ saveOutfitButton.addEventListener("click", () => {
   });
 
   renderOutfitArchive();
+
+  // =============기말 개선: 저장 완료 후 코디 기록 확인 여부==============
+  // 저장 완료 확인창
+  const goToSavedOutfit = window.confirm(
+    "코디가 저장되었습니다.\n방금 저장한 코디를 지금 확인하시겠습니까?",
+  );
+
+  // 저장 목록 갱신
+  renderOutfitArchive();
+
+  if (goToSavedOutfit) {
+    const savedButton = Array.from(
+      archiveList.querySelectorAll("button[data-id]"),
+    ).find((button) => button.dataset.id === item.id);
+
+    const savedCard = savedButton?.closest(".archive-card");
+
+    if (savedCard) {
+      savedCard.tabIndex = -1;
+
+      savedCard.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      savedCard.focus({ preventScroll: true });
+    }
+  }
 });
+
 // 저장 취소 및 복구
 archiveList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-id]");
