@@ -1280,9 +1280,18 @@ saveOutfitButton.addEventListener("click", () => {
   saveOutfitStatus.textContent = "코디가 저장되었습니다.";
   archiveStatus.textContent = "코디가 저장되었습니다.";
 
+  // 저장 성공 후 '저장됨' 필터 자동 선택
+  currentFilter = "active";
+
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === "active";
+
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
   renderOutfitArchive();
 });
-
 // 저장 취소 및 복구
 archiveList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-id]");

@@ -828,3 +828,35 @@ GitHub Pages: https://yousunning.github.io/uiuxprogramming
 ## 6. 배포 주소
 
 GitHub Pages: https://yousunning.github.io/uiuxprogramming
+
+14주차 - 사용성 개선 및 웹페이지 완성
+
+1. 개선 대상
+
+코디 저장 후 기존 필터 상태에 따라 새로운 코디 기록이 바로 표시되지 않을 수 있는 문제를 개선 대상으로 선정했습니다.
+
+2. 수정 내용
+
+코디 저장 성공 시 '저장됨' 필터를 자동 선택하도록 수정했습니다. 필터 버튼의 선택 상태와 코디 목록을 함께 갱신하여 저장 결과를 쉽게 확인할 수 있도록 개선했습니다.
+
+3. 수정 전후 검증
+
+수정 전: 추천 코디 저장 시 "내 코디 기록" "전체" 탭에서 확인 가능
+수정 후: 추천 코디 저장 시 "내 코디 기록" "저장됨" 탭에서 확인 가능
+수정 전 화면:
+![alt text](./assets/images/image14-1.png)
+수정 후 화면:
+![alt text](./assets/images/image14-2.png)
+
+4. 최종 점검
+
+모바일 390px 화면: [통과]
+키보드 접근성: [통과]
+입력 오류 처리: [통과]
+새로고침 후 작성 상태 복구: [통과]
+코디 추천 및 저장: [통과]
+
+5. 배포 주소
+
+- GitHub Repository URL: https://github.com/yousunning/uiuxprogramming
+- Published Website URL: https://yousunning.github.io/uiuxprogramming/?
